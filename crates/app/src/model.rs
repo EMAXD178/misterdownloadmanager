@@ -723,6 +723,21 @@ pub fn category_folder(cat: Category, downloads: &Path, dirs: &[(String, String)
         .unwrap_or_else(|| cat.folder(&base))
 }
 
+/// The scan of a finished file with the user's virus scanner (#2739, `viruscheck`). Kept as a
+/// value, worded only when shown: the language may change between.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum VirusCheck {
+    Checking,
+    /// The scanner ended with this code; what it means is the scanner's own.
+    Exited(i32),
+    /// It couldn't start, or ran out of time.
+    Failed,
+    /// MDM closed before it ended.
+    Interrupted,
+    /// The download is a folder (a torrent's): not handed over.
+    Folder,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status {
     /// Added with "Download Later", never started.
@@ -1041,6 +1056,9 @@ pub struct Item {
     /// again, or Verify checksum... finds it matches.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checksum_warning: Option<mdm_engine::verify::Algo>,
+    /// Its last scan with the user's virus scanner since it completed (#2739).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub virus_check: Option<VirusCheck>,
     /// Its archive's damaged parts were just downloaded again (#1661): the test that follows is
     /// the last, never a second re-fetch. Memory only.
     #[serde(skip)]
@@ -2188,6 +2206,7 @@ impl Item {
             test_progress: None,
             damaged: false,
             checksum_warning: None,
+            virus_check: None,
             refetched: false,
             move_from: None,
             list_bytes: 0,
@@ -2543,6 +2562,7 @@ impl Item {
                 // in its row, its log and Download complete. Each completion says it anew.
                 if status == Status::Complete {
                     self.checksum_warning = s.checksum_warning;
+                    self.virus_check = None;
                     if let Some(warning) = self.checksum_warning_text(false) {
                         self.note(warning);
                     }
@@ -2960,56 +2980,23 @@ impl Item {
         }
     }
 
-    /// Display text for the external antivirus scan recorded in `self.log` (#2739).
+    /// The Status column's text of its scan with the user's virus scanner (#2739).
     fn virus_check_text(&self) -> Option<String> {
-        let complete = crate::i18n::t("Complete");
-        for (_, line) in self.log.iter().rev() {
-            if line == crate::i18n::t("Checking for viruses...") {
-                // i18n: status in the list while the external antivirus scanner checks a finished file
-                return Some(crate::i18n::t("Checking for viruses...").into());
-            }
-            if line == crate::i18n::t("Virus check: finished") {
-                return Some(crate::i18n::fmt(
-                    // i18n: status in the list after the external antivirus scanner exited; {code} is the exit code
-                    crate::i18n::t("Complete (Antivirus exit {code})"),
-                    &[("code", "0")],
-                ));
-            }
-            if let Some(code) = line
-                .strip_prefix("Virus check: finished (exit code ")
-                .and_then(|s| s.strip_suffix(')'))
-                .filter(|c| c.parse::<i32>().is_ok())
-            {
-                return Some(crate::i18n::fmt(
-                    // i18n: status in the list after the external antivirus scanner exited; {code} is the exit code
-                    crate::i18n::t("Complete (Antivirus exit {code})"),
-                    &[("code", code)],
-                ));
-            }
-            if line == crate::i18n::t("Virus check: interrupted") {
-                // i18n: status in the list when MDM closed before the external antivirus scanner finished
-                return Some(crate::i18n::t("Complete (Antivirus interrupted)").into());
-            }
-            if line.starts_with("Virus check failed for ") {
-                // i18n: status in the list when the external antivirus scanner failed to launch or timed out
-                return Some(crate::i18n::t("Complete (Antivirus failed)").into());
-            }
-            if line == crate::i18n::t("Started")
-                || line == complete
-                || line
-                    .strip_prefix(complete)
-                    .is_some_and(|rest| rest.starts_with(':'))
-            {
-                return None;
-            }
-        }
-        None
-    }
-
-    /// Whether `self.log` shows a virus scan started with no result recorded yet (#2739).
-    pub(crate) fn virus_check_pending(&self) -> bool {
-        self.virus_check_text()
-            .is_some_and(|t| t == crate::i18n::t("Checking for viruses..."))
+        Some(match self.virus_check? {
+            // i18n: status in the list while the external antivirus scanner checks a finished file
+            VirusCheck::Checking => crate::i18n::t("Checking for viruses...").into(),
+            VirusCheck::Exited(code) => crate::i18n::fmt(
+                // i18n: status in the list after the external antivirus scanner exited; {code} is the exit code
+                crate::i18n::t("Complete (Antivirus exit {code})"),
+                &[("code", &code.to_string())],
+            ),
+            // i18n: status in the list when the external antivirus scanner failed to launch or timed out
+            VirusCheck::Failed => crate::i18n::t("Complete (Antivirus failed)").into(),
+            // i18n: status in the list when MDM closed before the external antivirus scanner finished
+            VirusCheck::Interrupted => crate::i18n::t("Complete (Antivirus interrupted)").into(),
+            // i18n: status in the list of a finished torrent with several files: it is a folder, which MDM doesn't hand to the external antivirus scanner
+            VirusCheck::Folder => crate::i18n::t("Complete (Folder not checked)").into(),
+        })
     }
 
     pub fn status_text(&self) -> String {

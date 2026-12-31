@@ -1,4 +1,7 @@
 ### Added
 
 - **External antivirus checking after download** ([#2739](https://github.com/anefzaoui/misterdownloadmanager/issues/2739)):
-  runs the configured antivirus executable directly via argv (no shell) with a timeout, shows the result in the Status column (`Complete (Antivirus exit N)` / `Complete (Antivirus failed)` / `Complete (Antivirus interrupted)`), and adds a right-click **Check for viruses** action while enabled.
+  **Options → Downloads → Virus checking settings** runs your own scanner on each finished file. The
+  Status column shows the code it ended with, and right-click → **Check for viruses** runs it again.
+  A torrent with several files isn't checked, and its row says so
+  ([how](https://misterdownloadmanager.com/help/options-downloads.html#virus-checking)).

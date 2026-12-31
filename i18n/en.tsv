@@ -1839,6 +1839,9 @@
 #. status in the list when MDM closed before the external antivirus scanner finished
 	Complete (Antivirus interrupted)	Complete (Antivirus interrupted)
 #. text in the download list (sizes, speeds, status)
+#. status in the list of a finished torrent with several files: it is a folder, which MDM doesn't hand to the external antivirus scanner
+	Complete (Folder not checked)	Complete (Folder not checked)
+#. text in the download list (sizes, speeds, status)
 #. category name: compressed archives (zip, rar, 7z)
 	Compressed	Compressed
 #. text in the Options window
@@ -6926,7 +6929,7 @@
 #. message or event log entry in the main window
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 	Start {queue}	Start {queue}
-#. message or event log entry in the main window; text in the download list (sizes, speeds, status)
+#. message or event log entry in the main window
 #. event log entry, past tense: the download started (just now)
 	Started	Started
 #. message or event log entry in the main window
@@ -8895,20 +8898,22 @@
 #. a country's name (where a download's server is)
 	Virgin Islands (U.S.)	Virgin Islands (U.S.)
 #. text in viruscheck.rs
-#. notice window title for external virus scanner results
 	Virus check	Virus check
 #. text in viruscheck.rs
 #. notice body when the external virus scanner fails to launch or times out; {file} is the download file name, {detail} is the reason
 	Virus check failed for {file}: {detail}	Virus check failed for {file}: {detail}
-#. text in the download list (sizes, speeds, status); text in viruscheck.rs
+#. text in viruscheck.rs
 #. status note after the external virus scanner exited with code 0
 	Virus check: finished	Virus check: finished
 #. text in viruscheck.rs
 #. status note after the external virus scanner exited with a non-zero code; {code} is the exit code
 	Virus check: finished (exit code {code})	Virus check: finished (exit code {code})
-#. text in the download list (sizes, speeds, status); text in viruscheck.rs
+#. text in viruscheck.rs
 #. status note when MDM closed before the external antivirus scanner finished
 	Virus check: interrupted	Virus check: interrupted
+#. text in viruscheck.rs
+#. a download's log: a finished torrent with several files is a folder, which MDM doesn't hand to the external antivirus scanner (many scan only a folder's first level)
+	Virus check: not checked, the download is a folder; check it with your antivirus	Virus check: not checked, the download is a folder; check it with your antivirus
 #. window title in the Options window; text in the Options window
 #. window title: Options → Downloads → Virus checking settings → Edit...
 #. checkbox, Options → Downloads: scan finished downloads with an external scanner
