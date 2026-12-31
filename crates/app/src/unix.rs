@@ -6522,6 +6522,7 @@ pub fn end_process(pid: u32) -> bool {
 /// SIGKILL to the process group that the program `leader` leads (it was started in one of its
 /// own): it and what it started end at once.
 #[cfg(not(target_os = "android"))]
+#[allow(unsafe_code)]
 pub fn kill_group(leader: u32) {
     // Never 0 (MDM's own group) or 1 ("every process MDM may signal").
     if let Ok(group) = libc::pid_t::try_from(leader)
