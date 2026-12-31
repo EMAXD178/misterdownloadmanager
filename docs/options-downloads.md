@@ -85,9 +85,9 @@ The windows you open yourself, links you click in the browser and the **Turn off
 - **Arguments**: what it is started with. `%path%` stands for the downloaded file and has to be there. Put quotes around an argument with spaces; MDM uses no shell.
 - **Timeout (s)**: how long one check may take, 5 to 3600 seconds. After that MDM ends the scanner and what it started.
 
-The list's **Status** column then says **Complete (Antivirus exit 0)**, with the code the scanner ended with. What a code means is the scanner's own: `clamscan` ends with 0 when it found nothing and 1 when it found a virus. MDM never deletes or moves the file itself. **Complete (Antivirus failed)** means that the scanner didn't start or took too long; **Complete (Antivirus interrupted)** that MDM closed before it was done.
+The list's **Status** column then says **Complete (scan exit 0)**, with the code the scanner ended with. What a code means is the scanner's own: `clamscan` ends with 0 when it found nothing and 1 when it found a virus. MDM never deletes or moves the file itself. **Complete (scan failed)** means that the scanner didn't start or took too long; **Complete (scan stopped)** that MDM closed before it was done.
 
-Right-click a finished download → **Check for viruses** checks it again, while the option is on. A torrent with several files is a folder and isn't handed to the scanner: its row says **Complete (Folder not checked)**.
+Right-click a finished download → **Check for viruses** checks it again, while the option is on. A torrent with several files is a folder and isn't handed to the scanner: its row says **Complete (not scanned)**.
 
 Without a scanner here, your system's own protection still checks the files: with **Mark downloaded files as coming from the internet** on ([Save to](options-save-to.md#mark-of-the-web)), Windows checks a program with SmartScreen before it first runs, as it does for a browser's downloads. MDM for Android has no such option.
 

@@ -445,7 +445,7 @@ mod tests {
         };
         vc.finish(job.clone(), ScanOutcome::Exited(1), &mut items);
         assert_eq!(items[0].virus_check, Some(VirusCheck::Exited(1)));
-        assert_eq!(items[0].status_text(), "Complete (Antivirus exit 1)");
+        assert_eq!(items[0].status_text(), "Complete (scan exit 1)");
         let saved = serde_json::to_string(&items[0]).unwrap();
         let read: Item = serde_json::from_str(&saved).unwrap();
         assert_eq!(read.virus_check, Some(VirusCheck::Exited(1)));

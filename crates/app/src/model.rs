@@ -2987,15 +2987,15 @@ impl Item {
             VirusCheck::Checking => crate::i18n::t("Checking for viruses...").into(),
             VirusCheck::Exited(code) => crate::i18n::fmt(
                 // i18n: status in the list after the external antivirus scanner exited; {code} is the exit code
-                crate::i18n::t("Complete (Antivirus exit {code})"),
+                crate::i18n::t("Complete (scan exit {code})"),
                 &[("code", &code.to_string())],
             ),
             // i18n: status in the list when the external antivirus scanner failed to launch or timed out
-            VirusCheck::Failed => crate::i18n::t("Complete (Antivirus failed)").into(),
+            VirusCheck::Failed => crate::i18n::t("Complete (scan failed)").into(),
             // i18n: status in the list when MDM closed before the external antivirus scanner finished
-            VirusCheck::Interrupted => crate::i18n::t("Complete (Antivirus interrupted)").into(),
+            VirusCheck::Interrupted => crate::i18n::t("Complete (scan stopped)").into(),
             // i18n: status in the list of a finished torrent with several files: it is a folder, which MDM doesn't hand to the external antivirus scanner
-            VirusCheck::Folder => crate::i18n::t("Complete (Folder not checked)").into(),
+            VirusCheck::Folder => crate::i18n::t("Complete (not scanned)").into(),
         })
     }
 
